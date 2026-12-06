@@ -66,6 +66,11 @@
   nav.bottom .btn{flex:1;padding:15px;font-size:1.05rem}
   #busy{position:fixed;inset:0;background:rgba(20,30,45,.6);display:none;align-items:center;justify-content:center;z-index:9}
   #busy div{background:#fff;padding:20px 24px;border-radius:14px;font-weight:700;max-width:85vw;text-align:center}
+  .auto{background:var(--soft);border:2px solid #c9dcf1;border-radius:14px;padding:14px;margin-bottom:6px}
+  .auto b{font-size:1.05rem}.auto ol{padding-left:22px;margin:8px 0 0}.auto li{margin-bottom:8px}
+  .auto textarea{width:100%;border:2px solid #cdd5df;border-radius:10px;padding:10px;font:inherit;font-size:.9rem}
+  .chip{display:inline-block;border:2px solid var(--brand);color:var(--brand);background:#fff;border-radius:999px;padding:6px 12px;margin:6px 6px 0 0;font:inherit;font-weight:700;cursor:pointer}
+  .chip.on{background:var(--brand);color:#fff}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -87,7 +92,20 @@
   <section class="card" data-step="1">
     <h2 data-t="s1h"></h2>
     <p class="lead" data-t="s1p"></p>
-    <div class="tip" data-t="s1tip"></div>
+    <div class="auto">
+      <b data-t="autoH"></b>
+      <ol>
+        <li><span data-t="auto1"></span><br><a class="btn" style="margin-top:6px" target="_blank" rel="noopener" href="https://isms.ignou.ac.in/changeadmdata/AdmissionStatusNew.ASP" data-t="autoOpen"></a></li>
+        <li data-t="auto2"></li>
+        <li data-t="auto3"></li>
+        <li><span data-t="auto4"></span><br><button class="btn green" type="button" id="pasteBtn" style="margin-top:6px" data-t="autoPaste"></button></li>
+      </ol>
+      <textarea id="pasteBox" rows="4" hidden></textarea>
+      <div class="msg" id="autoMsg"></div>
+      <div id="courseChips"></div>
+    </div>
+    <div class="or" data-t="orManual"></div>
+    <div class="msg ok" id="restored" hidden data-t="restored"></div>
     <div class="field"><label data-t="fName"></label><small data-t="fNameH"></small>
       <input type="text" id="name" data-ex="RAHUL KUMAR" autocomplete="name"><div class="err" data-t="eName"></div></div>
     <div class="field"><label data-t="fEnrol"></label><small data-t="fEnrolH"></small>
@@ -105,6 +123,8 @@
     <div class="field"><label data-t="fSig"></label><small data-t="fSigH"></small>
       <label class="btn light"><span data-t="fSigBtn"></span><input type="file" id="sigInput" accept="image/*" hidden></label>
       <span class="msg ok" id="sigState" hidden data-t="sigOk"></span></div>
+    <label class="check"><input type="checkbox" id="remember" checked><span data-t="remember"></span></label>
+    <button class="btn light" id="forgetBtn" type="button" data-t="forget"></button>
   </section>
 
   <!-- STEP 2: ID CARD -->
@@ -185,7 +205,17 @@ hi: {
   note:'यह IGNOU की आधिकारिक वेबसाइट नहीं है। आपकी फ़ोटो आपके फ़ोन में ही रहती हैं, कहीं अपलोड नहीं होतीं।',
   step:'स्टेप {n} / 5',
   s1h:'अपनी जानकारी भरें', s1p:'यह जानकारी आपके असाइनमेंट के पहले पेज पर छपेगी।',
-  s1tip:'💡 ये सब आपको अपने IGNOU ID कार्ड पर या Samarth पोर्टल में मिल जाएगा।',
+  s1tip:'💡 ये सब आपको अपने IGNOU ID कार्ड पर या Samarth पोर्टल में मिल जाएगा। Study Centre / Regional Centre नहीं पता? नीचे वाले बटन से IGNOU की साइट पर देखें।',
+  autoH:'⚡ IGNOU से अपने-आप भरें (आसान तरीका)',
+  auto1:'नीचे वाला बटन दबाकर IGNOU का पेज खोलें', autoOpen:'IGNOU पेज खोलें ↗',
+  auto2:'वहाँ अपना Enrolment नंबर, Programme और दिख रहा Code डालकर Submit दबाएँ',
+  auto3:'जो पेज खुले, उस पर उँगली दबाकर रखें → "Select all / सभी चुनें" → "Copy / कॉपी" दबाएँ',
+  auto4:'यहाँ वापस आकर यह बटन दबाएँ', autoPaste:'📋 पेस्ट करें और भरें',
+  autoPastePrompt:'यहाँ लंबा दबाकर "Paste / चिपकाएँ" करें', autoOk:'✔ आपकी जानकारी भर दी गई! बस ईमेल लिखें और नीचे से अपना कोर्स चुनें।',
+  autoBad:'जानकारी नहीं मिली। IGNOU वाले पेज पर Submit के बाद पूरा पेज कॉपी करें, फिर दोबारा कोशिश करें।',
+  pickCourse:'किस कोर्स का असाइनमेंट है? उस पर दबाएँ:', orManual:'— या नीचे खुद भरें —',
+  lookup:'🔎 IGNOU साइट पर अपनी जानकारी देखें', restored:'✔ आपकी पिछली जानकारी भर दी गई है – बस कोर्स कोड जाँच लें',
+  remember:'इस फ़ोन पर मेरी जानकारी याद रखें (अगले असाइनमेंट के लिए)', forget:'🗑 मेरी जानकारी मिटाएँ', forgotten:'आपकी जानकारी इस फ़ोन से मिटा दी गई।',
   fName:'आपका नाम', fNameH:'अंग्रेज़ी में लिखें, जैसे ID कार्ड पर है', eName:'अपना नाम लिखें',
   fEnrol:'Enrolment नंबर', fEnrolH:'ID कार्ड पर लिखा 9 या 10 अंकों का नंबर', eEnrol:'Enrolment नंबर 9 या 10 अंकों का होता है',
   fCourse:'कोर्स कोड', fCourseH:'जिस कोर्स का असाइनमेंट है, जैसे MEG-01 या BEGC-131', eCourse:'कोर्स कोड लिखें',
@@ -226,7 +256,17 @@ en: {
   note:'This is not the official IGNOU website. Your photos stay on your phone and are not uploaded anywhere.',
   step:'Step {n} of 5',
   s1h:'Fill your details', s1p:'These details will be printed on the first page of your assignment.',
-  s1tip:'💡 You can find all of this on your IGNOU ID card or in the Samarth portal.',
+  s1tip:'💡 You can find all of this on your IGNOU ID card or in the Samarth portal. Don\'t know your Study Centre / Regional Centre? Check on the IGNOU website with the button below.',
+  autoH:'⚡ Auto-fill from IGNOU (easy way)',
+  auto1:'Tap the button below to open the IGNOU page', autoOpen:'Open IGNOU page ↗',
+  auto2:'Enter your Enrolment number, Programme and the code shown there, then tap Submit',
+  auto3:'On the page that opens, long-press → "Select all" → "Copy"',
+  auto4:'Come back here and tap this button', autoPaste:'📋 Paste & fill',
+  autoPastePrompt:'Long-press here and tap "Paste"', autoOk:'✔ Your details are filled! Just write your email and pick your course below.',
+  autoBad:'Details not found. Copy the whole IGNOU page after Submit and try again.',
+  pickCourse:'Which course is this assignment for? Tap it:', orManual:'— or fill it yourself below —',
+  lookup:'🔎 Check my details on IGNOU website', restored:'✔ Your previous details are filled in – just check the course code',
+  remember:'Remember my details on this phone (for the next assignment)', forget:'🗑 Delete my details', forgotten:'Your details have been deleted from this phone.',
   fName:'Your name', fNameH:'In English, same as on your ID card', eName:'Please write your name',
   fEnrol:'Enrolment number', fEnrolH:'The 9 or 10 digit number on your ID card', eEnrol:'Enrolment number has 9 or 10 digits',
   fCourse:'Course code', fCourseH:'The course of this assignment, e.g. MEG-01 or BEGC-131', eCourse:'Please write the course code',
@@ -564,6 +604,88 @@ $('#buildBtn').onclick = async () => {
   btn.disabled = false;
 };
 $('#optSigned').addEventListener('change', () => $('#signErr').hidden = true);
+
+/* ===== auto-fill from IGNOU "Know your admission" page (student copies, we parse – nothing leaves the phone) ===== */
+function parseIgnou(text){
+  const g = (re) => { const m = text.match(re); return m ? m[1].trim() : ''; };
+  const d = {
+    name: g(/Welcome\s+([A-Z][A-Z .'-]+?)\s*(?:\n|Enrol|$)/i),
+    enrol: g(/Enrol+ment\s*No\.?\s*:?\s*(\d{9,10})/i),
+    prog: g(/Program(?:me)?\s*:\s*([A-Z0-9_()]+)/i),
+    medium: g(/Medium\s*:\s*([A-Za-z]+)/i),
+    sc: g(/Study\s*Cent(?:re|er)\s*Code\s*:?\s*([A-Z0-9]+)/i),
+  };
+  const rc = text.match(/Regional\s*Cent(?:re|er)\s*:?\s*(\d+)\s*:\s*([^\n]+?)\s*(?:View Address|\n|$)/i);
+  if (rc) { d.rc = rc[1]; d.rcname = rc[2].trim(); }
+  // latest semester's courses
+  const reg = text.split(/Course Registration Details/i)[1] || '';
+  const blocks = reg.split(/\n(?=[A-Z][a-z]{2}-\d{4}\s*\n)/);
+  let last = '';
+  blocks.forEach(b => { if (/^[A-Z][a-z]{2}-\d{4}/.test(b.trim())) last = b; });
+  d.courses = [...new Set((last.match(/\b[A-Z]{2,6}[A-Z]?-?\d{1,3}[A-Z]?\b/g) || []).filter(c => !/^(JAN|JUL|FEB|MAR|APR|MAY|JUN|AUG|SEP|OCT|NOV|DEC)-?\d/i.test(c)))];
+  return d;
+}
+async function canonicalCode(code){
+  try { const data = await loadIndex(); const hit = data.items.find(i => i.n === norm(code)); return hit ? hit.x[0] : code; }
+  catch(e){ return code; }
+}
+async function fillFromText(text){
+  const d = parseIgnou(text || ''), m = $('#autoMsg');
+  if (!d.enrol && !d.sc){ m.className = 'msg bad'; m.textContent = t('autoBad'); return; }
+  ['name', 'enrol', 'sc', 'rc', 'rcname'].forEach(k => { if (d[k]) { const el = document.getElementById(k); el.value = d[k]; el.classList.remove('invalid'); } });
+  saveDetails();
+  m.className = 'msg ok'; m.textContent = t('autoOk');
+  $('#pasteBox').hidden = true;
+  const box = $('#courseChips'); box.innerHTML = '';
+  if (d.courses.length){
+    const p = document.createElement('div'); p.className = 'msg'; p.textContent = t('pickCourse'); box.appendChild(p);
+    d.courses.forEach(c => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = c;
+      b.onclick = async () => {
+        box.querySelectorAll('.chip').forEach(x => x.classList.remove('on')); b.classList.add('on');
+        const code = await canonicalCode(c);
+        $('#course').value = code; $('#course').classList.remove('invalid'); $('#qpSearch').value = '';
+      };
+      box.appendChild(b);
+    });
+  }
+  $('#email').focus();
+}
+$('#pasteBtn').onclick = async () => {
+  let text = '';
+  try { text = await navigator.clipboard.readText(); } catch(e){}
+  if (text && /Enrol+ment/i.test(text)) return fillFromText(text);
+  const pb = $('#pasteBox'); pb.hidden = false; pb.placeholder = t('autoPastePrompt'); pb.value = ''; pb.focus();
+};
+$('#pasteBox').addEventListener('input', e => { if (e.target.value.length > 40) fillFromText(e.target.value); });
+
+/* ===== remember details on this device ===== */
+const SAVE_KEYS = ['name', 'enrol', 'sc', 'rc', 'rcname', 'email'];
+function saveDetails(){
+  try{
+    if (!$('#remember').checked) { localStorage.removeItem('details'); return; }
+    const d = {}; SAVE_KEYS.forEach(k => d[k] = val(k));
+    localStorage.setItem('details', JSON.stringify(d));
+  } catch(e){}
+}
+function loadDetails(){
+  try{
+    const d = JSON.parse(localStorage.getItem('details') || 'null');
+    if (!d) return;
+    let any = false;
+    SAVE_KEYS.forEach(k => { if (d[k]) { document.getElementById(k).value = d[k]; any = true; } });
+    if (any) $('#restored').hidden = false;
+  } catch(e){}
+}
+SAVE_KEYS.forEach(k => document.getElementById(k).addEventListener('change', saveDetails));
+$('#remember').addEventListener('change', saveDetails);
+$('#forgetBtn').onclick = () => {
+  try { localStorage.removeItem('details'); } catch(e){}
+  SAVE_KEYS.forEach(k => document.getElementById(k).value = '');
+  $('#restored').hidden = true;
+  alert(t('forgotten'));
+};
+loadDetails();
 
 applyLang();
 </script>

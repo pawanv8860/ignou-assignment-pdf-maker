@@ -1,4 +1,4 @@
-# IGNOU Assignment PDF Maker (TEE December 2026)
+# IGNOU Assignment PDF Maker
 
 छात्रों के लिए एक सहायक टूल: पहला पेज, ID Card, Question Paper और हाथ से लिखे उत्तर जोड़कर
 IGNOU OAMS गाइडलाइन के अनुसार एक PDF बनाता है (20 MB से कम, नाम `Enrolment_COURSECODE.pdf`)।

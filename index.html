@@ -198,11 +198,11 @@ hi: {
   s3h:'प्रश्न पत्र (Question Paper)', s3p:'अपना कोर्स कोड खोजें और अपना पेपर चुनें।',
   search:'🔍 खोजें', orHave:'— या अगर प्रश्न पत्र आपके पास पहले से है —',
   pickFile:'📁 प्रश्न पत्र की फ़ाइल डालें', pickFileH:'PDF या फ़ोटो',
-  useThis:'यह चुनें', pickRight:'अपना Medium (Hindi/English) और Session देखकर सही पेपर चुनें।',
+  useThis:'यह चुनें', pickRight:'⚠️ अपना Programme, Medium (Hindi/English) और Session मिलाकर ही सही पेपर चुनें।',
   notFound:'यह कोड नहीं मिला। कोड दोबारा जाँचें, या IGNOU की साइट से पेपर डाउनलोड करके ऊपर "फ़ाइल डालें" दबाएँ।',
   openIgnou:'IGNOU की साइट खोलें', loadingList:'प्रश्न पत्रों की लिस्ट खुल रही है…', downloadingQp:'प्रश्न पत्र आ रहा है…',
   qpAdded:'✔ प्रश्न पत्र जुड़ गया', qpManual:'प्रश्न पत्र अपने-आप नहीं जुड़ सका। 1) नीचे वाले बटन से PDF डाउनलोड करें  2) फिर "📁 प्रश्न पत्र की फ़ाइल डालें" दबाकर वही फ़ाइल चुनें।',
-  qpDownload:'⬇️ प्रश्न पत्र डाउनलोड करें', session:'Session', due:'Dec TEE अंतिम तिथि',
+  qpDownload:'⬇️ प्रश्न पत्र डाउनलोड करें', session:'Session', due:'Dec TEE अंतिम तिथि', prog:'Programme',
   s4h:'हाथ से लिखे उत्तर', s4p:'अपने उत्तर के सभी पेज की फ़ोटो डालें।',
   s4tip:'💡 एक साथ कई फ़ोटो चुन सकते हैं। हर पेज पर अपने साइन ज़रूर करें। पेज सही क्रम में होने चाहिए: 1, 2, 3…',
   pickPages:'📷 उत्तर के पेज डालें', pickPagesH:'और पेज जोड़ने के लिए दोबारा दबाएँ',
@@ -239,11 +239,11 @@ en: {
   s3h:'Question paper', s3p:'Search your course code and choose your paper.',
   search:'🔍 Search', orHave:'— or if you already have the question paper —',
   pickFile:'📁 Add question paper file', pickFileH:'PDF or photo',
-  useThis:'Choose', pickRight:'Check your Medium (Hindi/English) and Session before choosing.',
+  useThis:'Choose', pickRight:'⚠️ Match your Programme, Medium (Hindi/English) and Session before choosing.',
   notFound:'Code not found. Check the code, or download the paper from the IGNOU website and tap "Add question paper file".',
   openIgnou:'Open IGNOU website', loadingList:'Opening the question paper list…', downloadingQp:'Getting the question paper…',
   qpAdded:'✔ Question paper added', qpManual:'The paper could not be added automatically. 1) Download the PDF with the button below  2) Then tap "📁 Add question paper file" and choose that file.',
-  qpDownload:'⬇️ Download question paper', session:'Session', due:'Dec TEE last date',
+  qpDownload:'⬇️ Download question paper', session:'Session', due:'Dec TEE last date', prog:'Programme',
   s4h:'Handwritten answers', s4p:'Add photos of all pages of your answers.',
   s4tip:'💡 You can select many photos at once. Sign every page. Pages must be in order: 1, 2, 3…',
   pickPages:'📷 Add answer pages', pickPagesH:'Tap again to add more pages',
@@ -405,13 +405,14 @@ async function searchQp(){
     return;
   }
   const tip = document.createElement('div'); tip.className = 'msg'; tip.textContent = t('pickRight'); box.appendChild(tip);
-  hits.slice(0, 8).forEach(({ x }) => {
+  hits.slice(0, 15).forEach(({ x }) => {
     const row = document.createElement('div'); row.className = 'res';
-    row.innerHTML = '<div><b></b><small></small><small></small></div><button class="btn"></button>';
+    row.innerHTML = '<div><b></b><small></small><small></small><small></small></div><button class="btn"></button>';
     row.querySelector('b').textContent = `${x[0]} • ${x[2]}`;
     const sm = row.querySelectorAll('small');
-    sm[0].textContent = `${t('session')}: ${x[4]}`;
-    sm[1].textContent = `${t('due')}: ${x[6] || '-'}`;
+    sm[0].textContent = `${t('prog')}: ${x[1]}`;
+    sm[1].textContent = `${t('session')}: ${x[4]}`;
+    sm[2].textContent = `${t('due')}: ${x[6] || '-'}`;
     row.querySelector('button').textContent = t('useThis');
     row.querySelector('button').onclick = () => addQpFromUrl(data.base + x[3]);
     box.appendChild(row);

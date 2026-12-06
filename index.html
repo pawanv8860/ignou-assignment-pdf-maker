@@ -3,175 +3,336 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IGNOU Assignment PDF Maker – TEE December 2026</title>
+<title>IGNOU Assignment PDF Maker</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
-  :root{--ink:#1b2433;--muted:#667085;--line:#e2e6ec;--bg:#f4f6f9;--brand:#1f4e79;--ok:#1e7d4f;--bad:#b3261e}
+  :root{--ink:#18212f;--muted:#5f6b7a;--line:#dde3ea;--bg:#f3f5f8;--brand:#1f4e79;--ok:#16834f;--bad:#c0261c;--soft:#eaf2fb}
   *{box-sizing:border-box}
-  body{margin:0;font-family:"Noto Sans Devanagari","Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
-  header{background:var(--brand);color:#fff;padding:18px 16px;text-align:center}
-  header h1{margin:0;font-size:1.3rem}
-  header p{margin:4px 0 0;font-size:.9rem;opacity:.9}
+  body{margin:0;font-family:"Noto Sans Devanagari","Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:17px;line-height:1.55}
+  header{background:var(--brand);color:#fff;padding:14px 16px}
+  .top{max-width:640px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  header h1{margin:0;font-size:1.15rem;line-height:1.3}
+  .lang{display:flex;background:rgba(255,255,255,.15);border-radius:999px;padding:3px;flex:none}
+  .lang button{border:0;background:none;color:#fff;font:inherit;font-size:.9rem;padding:6px 12px;border-radius:999px;cursor:pointer}
+  .lang button.on{background:#fff;color:var(--brand);font-weight:700}
   .note{font-size:.78rem;color:var(--muted);text-align:center;padding:6px 12px}
-  main{max-width:720px;margin:auto;padding:12px}
-  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
-  .card h2{margin:0 0 12px;font-size:1.05rem}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .grid .full{grid-column:1/-1}
-  @media(max-width:520px){.grid{grid-template-columns:1fr}}
-  input[type=text],input[type=email],input[type=tel],input[type=url]{width:100%;padding:11px;border:1px solid #cfd5de;border-radius:9px;font-size:1rem;font-family:inherit}
-  input.invalid{border-color:var(--bad);background:#fff6f5}
-  .lbl{font-size:.8rem;font-weight:600;margin-bottom:3px;display:block}
-  .btn{border:0;border-radius:9px;padding:10px 14px;font-size:.95rem;font-family:inherit;cursor:pointer;background:var(--brand);color:#fff;display:inline-block;text-align:center;text-decoration:none}
-  .btn.light{background:#e9eef5;color:var(--ink)}
-  .btn.go{width:100%;padding:15px;font-size:1.1rem;background:var(--ok)}
-  .btn:disabled{opacity:.5}
-  .part{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
-  .part-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
-  .part-head b{font-size:.98rem}
-  .count{font-size:.78rem;color:var(--muted);font-weight:400}
-  .tabs{display:flex;gap:6px;margin:10px 0 8px}
-  .tabs button{flex:1;border:1px solid var(--line);background:#f7f9fb;border-radius:8px;padding:8px;font-family:inherit;font-size:.88rem;cursor:pointer}
-  .tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
-  .row{display:flex;gap:8px}
-  .row input{flex:1}
-  .results{margin-top:8px}
-  .res{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #eef0f3;padding:8px 0;font-size:.88rem}
-  .msg{font-size:.85rem;color:var(--muted);margin-top:6px}
-  .thumbs{display:flex;gap:8px;overflow-x:auto;padding-top:8px}
-  .thumb{flex:none;width:92px;text-align:center;font-size:.72rem}
-  .thumb .box{width:92px;height:122px;background:#eef1f4;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-  .thumb img{max-width:92px;max-height:122px}
-  .thumb .acts{display:flex;justify-content:space-between;margin-top:3px}
-  .thumb .acts button{border:1px solid var(--line);background:#fff;border-radius:5px;width:21px;height:22px;padding:0;font-size:.75rem;cursor:pointer}
-  .check{display:flex;gap:10px;align-items:flex-start;font-size:.92rem;margin:8px 0}
-  .check input{width:19px;height:19px;margin-top:3px;flex:none}
-  details{font-size:.9rem;margin:8px 0}
-  summary{cursor:pointer;color:var(--brand);font-weight:600}
-  .fn{font-family:ui-monospace,Consolas,monospace;background:#eef3f9;border-radius:6px;padding:3px 8px;word-break:break-all}
-  .errors{display:none;background:#fff4f3;border:1px solid #f3c7c3;color:var(--bad);border-radius:10px;padding:10px 12px;font-size:.88rem;margin-bottom:10px}
-  .result{display:none;background:#eef8f2;border:1px solid #bfe3cf;border-radius:12px;padding:14px;margin-top:12px}
-  .result .btn{margin:8px 6px 0 0}
-  #busy{position:fixed;inset:0;background:rgba(20,30,45,.55);display:none;align-items:center;justify-content:center;z-index:9}
-  #busy div{background:#fff;padding:18px 22px;border-radius:12px;font-weight:600;max-width:85vw;text-align:center}
+  main{max-width:640px;margin:auto;padding:6px 12px 110px}
+  .progress{display:flex;gap:6px;margin:8px 0 4px}
+  .progress span{flex:1;height:7px;border-radius:4px;background:#d5dce5}
+  .progress span.done{background:var(--ok)} .progress span.now{background:var(--brand)}
+  .stepno{font-size:.85rem;color:var(--muted);margin-bottom:6px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+  .card h2{margin:0 0 6px;font-size:1.35rem}
+  .lead{margin:0 0 16px;color:var(--muted)}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-weight:700;margin-bottom:2px}
+  .field small{display:block;color:var(--muted);font-size:.82rem;margin-bottom:5px}
+  input[type=text],input[type=email],input[type=tel]{width:100%;padding:13px;border:2px solid #cdd5df;border-radius:11px;font-size:1.05rem;font-family:inherit}
+  input:focus{outline:none;border-color:var(--brand)}
+  input.invalid{border-color:var(--bad);background:#fff5f4}
+  .err{color:var(--bad);font-size:.85rem;margin-top:4px;display:none}
+  .invalid + .err{display:block}
+  .tip{background:var(--soft);border-radius:11px;padding:10px 12px;font-size:.9rem;margin:6px 0 14px}
+  .bigbtn{display:block;width:100%;border:2px dashed var(--brand);background:var(--soft);color:var(--brand);border-radius:14px;padding:22px 12px;text-align:center;font-size:1.15rem;font-weight:700;cursor:pointer;font-family:inherit}
+  .bigbtn small{display:block;font-weight:400;font-size:.85rem;color:var(--muted);margin-top:4px}
+  .btn{border:0;border-radius:11px;padding:12px 16px;font-size:1rem;font-family:inherit;cursor:pointer;background:var(--brand);color:#fff;text-decoration:none;display:inline-block;text-align:center}
+  .btn.light{background:#e6ecf3;color:var(--ink)}
+  .btn.green{background:var(--ok)}
+  .btn.wide{width:100%;padding:16px;font-size:1.15rem}
+  .row{display:flex;gap:8px}.row input{flex:1}
+  .or{text-align:center;color:var(--muted);margin:16px 0 10px;font-size:.9rem}
+  .res{border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .res b{font-size:1.05rem}.res small{color:var(--muted);display:block;font-size:.82rem}
+  .msg{font-size:.92rem;margin-top:10px}
+  .msg.ok{color:var(--ok);font-weight:700}.msg.bad{color:var(--bad)}
+  .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:14px}
+  .thumb{text-align:center;font-size:.8rem;font-weight:700}
+  .thumb .box{height:128px;background:#eef1f4;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--line)}
+  .thumb img{max-width:100%;max-height:128px}
+  .thumb .acts{display:flex;justify-content:space-between;margin-top:4px}
+  .thumb .acts button{border:1px solid var(--line);background:#fff;border-radius:6px;width:23px;height:26px;padding:0;cursor:pointer}
+  .legend{font-size:.8rem;color:var(--muted);margin-top:8px}
+  .check{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:12px;margin:12px 0;cursor:pointer}
+  .check input{width:24px;height:24px;flex:none;margin-top:2px}
+  .summary div{display:flex;justify-content:space-between;border-bottom:1px solid #eef0f3;padding:7px 0;font-size:.95rem}
+  .summary div span:last-child{font-weight:700;text-align:right}
+  .fn{font-family:ui-monospace,Consolas,monospace;background:var(--soft);padding:3px 8px;border-radius:6px;word-break:break-all}
+  .done{background:#ecf8f1;border:2px solid #b9e2ca;border-radius:14px;padding:16px;margin-top:14px;display:none}
+  .done ol{padding-left:22px;margin:10px 0 0}
+  details{margin-top:12px;font-size:.9rem}summary{color:var(--brand);cursor:pointer}
+  nav.bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px}
+  nav.bottom .in{max-width:640px;margin:auto;display:flex;gap:10px}
+  nav.bottom .btn{flex:1;padding:15px;font-size:1.05rem}
+  #busy{position:fixed;inset:0;background:rgba(20,30,45,.6);display:none;align-items:center;justify-content:center;z-index:9}
+  #busy div{background:#fff;padding:20px 24px;border-radius:14px;font-weight:700;max-width:85vw;text-align:center}
+  [hidden]{display:none!important}
 </style>
 </head>
 <body>
 
 <header>
-  <h1>IGNOU Assignment PDF Maker</h1>
-  <p>TEE December 2026 • OAMS पर अपलोड के लिए तैयार PDF – 3 आसान स्टेप में</p>
+  <div class="top">
+    <h1 data-t="title"></h1>
+    <div class="lang"><button data-lang="hi">हिंदी</button><button data-lang="en">English</button></div>
+  </div>
 </header>
-<div class="note">यह IGNOU की आधिकारिक वेबसाइट नहीं है। आपकी फ़ाइलें आपके फ़ोन/कंप्यूटर पर ही प्रोसेस होती हैं।</div>
+<div class="note" data-t="note"></div>
 
 <main>
+  <div class="progress" id="progress"></div>
+  <div class="stepno" id="stepno"></div>
 
-  <!-- 1. DETAILS -->
-  <section class="card">
-    <h2>① अपनी जानकारी भरें</h2>
-    <div class="grid">
-      <div class="full"><span class="lbl">नाम (Learner's Name)</span><input type="text" id="name" placeholder="RAHUL KUMAR"></div>
-      <div><span class="lbl">Enrolment Number</span><input type="tel" id="enrol" inputmode="numeric" placeholder="1234567890"></div>
-      <div><span class="lbl">Course Code</span><input type="text" id="course" placeholder="MEG-01"></div>
-      <div><span class="lbl">Study Centre Code</span><input type="text" id="sc" placeholder="0701"></div>
-      <div><span class="lbl">Regional Centre Code</span><input type="text" id="rc" placeholder="07"></div>
-      <div><span class="lbl">Regional Centre Name</span><input type="text" id="rcname" placeholder="DELHI-1"></div>
-      <div><span class="lbl">Email ID</span><input type="email" id="email" placeholder="name@gmail.com"></div>
-    </div>
-    <details>
-      <summary>हस्ताक्षर जोड़ें / पहला पेज खुद लिखा है?</summary>
-      <div style="margin-top:8px">
-        <label class="btn light">✍ हस्ताक्षर की फ़ोटो चुनें<input type="file" id="sigInput" accept="image/*" hidden></label>
-        <span id="sigState" class="msg"></span>
-        <label class="check"><input type="checkbox" id="ownCover"> <span>मेरा पहला पेज हाथ से लिखा है (उसे "उत्तर" में सबसे ऊपर लगाऊँगा, टूल पहला पेज नहीं बनाएगा)</span></label>
-      </div>
-    </details>
+  <!-- STEP 1: DETAILS -->
+  <section class="card" data-step="1">
+    <h2 data-t="s1h"></h2>
+    <p class="lead" data-t="s1p"></p>
+    <div class="tip" data-t="s1tip"></div>
+    <div class="field"><label data-t="fName"></label><small data-t="fNameH"></small>
+      <input type="text" id="name" data-ex="RAHUL KUMAR" autocomplete="name"><div class="err" data-t="eName"></div></div>
+    <div class="field"><label data-t="fEnrol"></label><small data-t="fEnrolH"></small>
+      <input type="tel" id="enrol" inputmode="numeric" data-ex="2412345678" maxlength="10"><div class="err" data-t="eEnrol"></div></div>
+    <div class="field"><label data-t="fCourse"></label><small data-t="fCourseH"></small>
+      <input type="text" id="course" data-ex="MEG-01"><div class="err" data-t="eCourse"></div></div>
+    <div class="field"><label data-t="fSc"></label><small data-t="fScH"></small>
+      <input type="text" id="sc" data-ex="0701"><div class="err" data-t="eReq"></div></div>
+    <div class="field"><label data-t="fRc"></label><small data-t="fRcH"></small>
+      <input type="text" id="rc" data-ex="07"><div class="err" data-t="eReq"></div></div>
+    <div class="field"><label data-t="fRcName"></label><small data-t="fRcNameH"></small>
+      <input type="text" id="rcname" data-ex="DELHI-1"><div class="err" data-t="eReq"></div></div>
+    <div class="field"><label data-t="fEmail"></label><small data-t="fEmailH"></small>
+      <input type="email" id="email" data-ex="name@gmail.com" autocomplete="email"><div class="err" data-t="eEmail"></div></div>
+    <div class="field"><label data-t="fSig"></label><small data-t="fSigH"></small>
+      <label class="btn light"><span data-t="fSigBtn"></span><input type="file" id="sigInput" accept="image/*" hidden></label>
+      <span class="msg ok" id="sigState" hidden data-t="sigOk"></span></div>
   </section>
 
-  <!-- 2. PAGES -->
-  <section class="card">
-    <h2>② पेज जोड़ें</h2>
-
-    <div class="part">
-      <div class="part-head"><b>🪪 IGNOU ID Card <span class="count" id="cnt-id"></span></b>
-        <label class="btn light">+ फ़ोटो/PDF<input type="file" data-key="id" accept="image/*,application/pdf" multiple hidden></label></div>
-      <div class="thumbs" id="list-id"></div>
-    </div>
-
-    <div class="part">
-      <div class="part-head"><b>📄 Question Paper <span class="count" id="cnt-qp"></span></b></div>
-      <div class="tabs">
-        <button data-tab="search" class="on">🔍 सर्च करें</button>
-        <button data-tab="link">🔗 लिंक से</button>
-        <button data-tab="file">📁 फ़ाइल से</button>
-      </div>
-      <div data-pane="search">
-        <div class="row"><input type="text" id="qpSearch" placeholder="Course Code लिखें, जैसे MEG-01"><button class="btn" id="qpSearchBtn">खोजें</button></div>
-        <div class="results" id="qpResults"></div>
-      </div>
-      <div data-pane="link" hidden>
-        <div class="row"><input type="url" id="qpUrl" placeholder="Question Paper PDF का लिंक पेस्ट करें"><button class="btn" id="qpUrlBtn">जोड़ें</button></div>
-        <div class="msg">IGNOU साइट पर अपना पेपर खोलें → PDF लिंक कॉपी करें → यहाँ पेस्ट करें।</div>
-      </div>
-      <div data-pane="file" hidden>
-        <label class="btn light">+ फ़ोटो/PDF चुनें<input type="file" data-key="qp" accept="image/*,application/pdf" multiple hidden></label>
-      </div>
-      <div class="results" id="qpMsg"></div>
-      <div class="thumbs" id="list-qp"></div>
-    </div>
-
-    <div class="part">
-      <div class="part-head"><b>✍️ हाथ से लिखे उत्तर <span class="count" id="cnt-ans"></span></b>
-        <label class="btn light">+ फ़ोटो/PDF<input type="file" data-key="ans" accept="image/*,application/pdf" multiple hidden></label></div>
-      <div class="thumbs" id="list-ans"></div>
-    </div>
-    <div class="msg">पेज के नीचे ↑ ↓ से क्रम बदलें, ⟳ से सीधा करें, ✕ से हटाएँ।</div>
+  <!-- STEP 2: ID CARD -->
+  <section class="card" data-step="2" hidden>
+    <h2 data-t="s2h"></h2>
+    <p class="lead" data-t="s2p"></p>
+    <label class="bigbtn"><span data-t="pickPhoto"></span><small data-t="pickPhotoH"></small>
+      <input type="file" data-key="id" accept="image/*,application/pdf" multiple hidden></label>
+    <div class="thumbs" id="list-id"></div>
   </section>
 
-  <!-- 3. MAKE -->
-  <section class="card">
-    <h2>③ PDF बनाएँ</h2>
-    <label class="check"><input type="checkbox" id="optSigned"> <span>मैंने उत्तर के <b>हर पेज पर खुद हस्ताक्षर</b> किए हैं</span></label>
-    <details>
-      <summary>और सेटिंग्स</summary>
-      <label class="check"><input type="checkbox" id="optEnhance" checked> <span>उत्तर के पेज साफ़ करें (ब्लैक-एंड-व्हाइट)</span></label>
-      <label class="check"><input type="checkbox" id="optFooter" checked> <span>हर पेज के नीचे Enrolment, Course और पेज नंबर</span></label>
+  <!-- STEP 3: QUESTION PAPER -->
+  <section class="card" data-step="3" hidden>
+    <h2 data-t="s3h"></h2>
+    <p class="lead" data-t="s3p"></p>
+    <div class="row"><input type="text" id="qpSearch" data-ex="MEG-01"><button class="btn" id="qpSearchBtn" data-t="search"></button></div>
+    <div id="qpResults"></div>
+    <div class="or" data-t="orHave"></div>
+    <label class="bigbtn"><span data-t="pickFile"></span><small data-t="pickFileH"></small>
+      <input type="file" data-key="qp" accept="image/*,application/pdf" multiple hidden></label>
+    <div class="msg" id="qpMsg"></div>
+    <div class="thumbs" id="list-qp"></div>
+  </section>
+
+  <!-- STEP 4: ANSWERS -->
+  <section class="card" data-step="4" hidden>
+    <h2 data-t="s4h"></h2>
+    <p class="lead" data-t="s4p"></p>
+    <div class="tip" data-t="s4tip"></div>
+    <label class="bigbtn"><span data-t="pickPages"></span><small data-t="pickPagesH"></small>
+      <input type="file" data-key="ans" accept="image/*,application/pdf" multiple hidden></label>
+    <div class="thumbs" id="list-ans"></div>
+    <div class="legend" data-t="legend"></div>
+  </section>
+
+  <!-- STEP 5: MAKE PDF -->
+  <section class="card" data-step="5" hidden>
+    <h2 data-t="s5h"></h2>
+    <p class="lead" data-t="s5p"></p>
+    <div class="summary" id="summary"></div>
+    <label class="check"><input type="checkbox" id="optSigned"><span data-t="signedCheck"></span></label>
+    <div class="msg bad" id="signErr" hidden data-t="eSigned"></div>
+    <button class="btn green wide" id="buildBtn" data-t="make"></button>
+    <div class="done" id="done">
+      <b data-t="ready"></b><br><span class="fn" id="fnOut"></span> <span id="sizeOut"></span>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn green" id="dl" data-t="download"></a><a class="btn light" id="pv" target="_blank" data-t="view"></a>
+      </div>
+      <p style="margin:14px 0 0;font-weight:700" data-t="nextH"></p>
+      <ol><li data-t="next1"></li><li data-t="next2"></li><li data-t="next3"></li><li data-t="next4"></li></ol>
+    </div>
+    <details><summary data-t="more"></summary>
+      <label class="check"><input type="checkbox" id="ownCover"><span data-t="ownCover"></span></label>
+      <label class="check"><input type="checkbox" id="optEnhance" checked><span data-t="optEnhance"></span></label>
     </details>
-    <p style="font-size:.88rem;margin:10px 0">फ़ाइल का नाम: <span class="fn" id="fnPreview">Enrolment_COURSECODE.pdf</span></p>
-    <div class="errors" id="errors"></div>
-    <button class="btn go" id="buildBtn">PDF बनाएँ</button>
-    <div class="result" id="result"></div>
   </section>
 </main>
 
-<div id="busy"><div id="busyMsg">काम चल रहा है…</div></div>
+<nav class="bottom"><div class="in">
+  <button class="btn light" id="backBtn" data-t="back"></button>
+  <button class="btn" id="nextBtn" data-t="next"></button>
+</div></nav>
+
+<div id="busy"><div id="busyMsg"></div></div>
 
 <script>
-/* ===== सेटिंग्स (वेबसाइट पर लगाते समय यहीं बदलें) ===== */
+/* ===== सेटिंग्स / Settings ===== */
 const CONFIG = {
-  proxy: '',                  // Cloudflare Worker का URL, जैसे 'https://ignou-qp.yourname.workers.dev' (WordPress पर: 'qp-proxy.php')
-  index: 'courses.json',      // IGNOU की लिस्ट – GitHub Action रोज़ अपडेट करता है
+  proxy: '',               // Cloudflare Worker URL, e.g. 'https://ignou-qp.yourname.workers.dev' (WordPress: 'qp-proxy.php')
+  index: 'courses.json',   // IGNOU list – updated daily by GitHub Action
   officialPage: 'https://www.ignou.ac.in/studentService/download/assignments'
 };
 
+/* ===== TEXT (Hindi + English) ===== */
+const T = {
+hi: {
+  title:'IGNOU असाइनमेंट PDF बनाएँ', eg:'जैसे:',
+  note:'यह IGNOU की आधिकारिक वेबसाइट नहीं है। आपकी फ़ोटो आपके फ़ोन में ही रहती हैं, कहीं अपलोड नहीं होतीं।',
+  step:'स्टेप {n} / 5',
+  s1h:'अपनी जानकारी भरें', s1p:'यह जानकारी आपके असाइनमेंट के पहले पेज पर छपेगी।',
+  s1tip:'💡 ये सब आपको अपने IGNOU ID कार्ड पर या Samarth पोर्टल में मिल जाएगा।',
+  fName:'आपका नाम', fNameH:'अंग्रेज़ी में लिखें, जैसे ID कार्ड पर है', eName:'अपना नाम लिखें',
+  fEnrol:'Enrolment नंबर', fEnrolH:'ID कार्ड पर लिखा 9 या 10 अंकों का नंबर', eEnrol:'Enrolment नंबर 9 या 10 अंकों का होता है',
+  fCourse:'कोर्स कोड', fCourseH:'जिस कोर्स का असाइनमेंट है, जैसे MEG-01 या BEGC-131', eCourse:'कोर्स कोड लिखें',
+  fSc:'स्टडी सेंटर कोड', fScH:'ID कार्ड पर लिखा होता है', fRc:'रीजनल सेंटर कोड', fRcH:'जैसे 07 या 38',
+  fRcName:'रीजनल सेंटर का नाम', fRcNameH:'जैसे DELHI-1, PATNA, LUCKNOW',
+  fEmail:'ईमेल', fEmailH:'वही ईमेल जो IGNOU में दर्ज है', eEmail:'सही ईमेल लिखें', eReq:'यह भरना ज़रूरी है',
+  fSig:'आपके साइन (ज़रूरी नहीं)', fSigH:'सफ़ेद कागज़ पर साइन करके फ़ोटो लें – पहले पेज पर लग जाएगा', fSigBtn:'✍️ साइन की फ़ोटो डालें', sigOk:'✔ साइन लग गया',
+  s2h:'IGNOU ID कार्ड', s2p:'अपने IGNOU ID कार्ड की साफ़ फ़ोटो डालें।',
+  pickPhoto:'📷 फ़ोटो लें या चुनें', pickPhotoH:'कार्ड को सीधा रखकर फ़ोटो लें',
+  s3h:'प्रश्न पत्र (Question Paper)', s3p:'अपना कोर्स कोड खोजें और अपना पेपर चुनें।',
+  search:'🔍 खोजें', orHave:'— या अगर प्रश्न पत्र आपके पास पहले से है —',
+  pickFile:'📁 प्रश्न पत्र की फ़ाइल डालें', pickFileH:'PDF या फ़ोटो',
+  useThis:'यह चुनें', pickRight:'अपना Medium (Hindi/English) और Session देखकर सही पेपर चुनें।',
+  notFound:'यह कोड नहीं मिला। कोड दोबारा जाँचें, या IGNOU की साइट से पेपर डाउनलोड करके ऊपर "फ़ाइल डालें" दबाएँ।',
+  openIgnou:'IGNOU की साइट खोलें', loadingList:'प्रश्न पत्रों की लिस्ट खुल रही है…', downloadingQp:'प्रश्न पत्र आ रहा है…',
+  qpAdded:'✔ प्रश्न पत्र जुड़ गया', qpManual:'प्रश्न पत्र अपने-आप नहीं जुड़ सका। 1) नीचे वाले बटन से PDF डाउनलोड करें  2) फिर "📁 प्रश्न पत्र की फ़ाइल डालें" दबाकर वही फ़ाइल चुनें।',
+  qpDownload:'⬇️ प्रश्न पत्र डाउनलोड करें', session:'Session', due:'Dec TEE अंतिम तिथि',
+  s4h:'हाथ से लिखे उत्तर', s4p:'अपने उत्तर के सभी पेज की फ़ोटो डालें।',
+  s4tip:'💡 एक साथ कई फ़ोटो चुन सकते हैं। हर पेज पर अपने साइन ज़रूर करें। पेज सही क्रम में होने चाहिए: 1, 2, 3…',
+  pickPages:'📷 उत्तर के पेज डालें', pickPagesH:'और पेज जोड़ने के लिए दोबारा दबाएँ',
+  legend:'↑ ↓ = क्रम बदलें   ⟳ = पेज सीधा करें   ✕ = हटाएँ', page:'पेज',
+  s5h:'PDF बनाएँ', s5p:'सब कुछ एक बार देख लें, फिर बटन दबाएँ।',
+  sumName:'नाम', sumEnrol:'Enrolment', sumCourse:'कोर्स', sumId:'ID कार्ड', sumQp:'प्रश्न पत्र', sumAns:'उत्तर', pages:'{n} पेज', sumFile:'फ़ाइल का नाम',
+  signedCheck:'हाँ, मैंने उत्तर के हर पेज पर अपने साइन किए हैं', eSigned:'ऊपर वाले बॉक्स पर ✔ लगाएँ',
+  make:'✅ PDF बनाएँ', making:'PDF बन रही है… पेज {i} / {n}', reading:'फ़ाइल पढ़ रहे हैं… {i} / {n}',
+  ready:'🎉 आपकी PDF तैयार है!', download:'⬇️ PDF डाउनलोड करें', view:'👁 देखें',
+  nextH:'अब क्या करें:', next1:'IGNOU Samarth Student Portal में लॉगिन करें',
+  next2:'"Online Assignment Management System (OAMS)" खोलें', next3:'अपने कोर्स के सामने यह PDF अपलोड करें',
+  next4:'असाइनमेंट ईमेल से न भेजें – सिर्फ़ OAMS पर ही अपलोड करें',
+  more:'और ऑप्शन', ownCover:'मेरा पहला पेज मैंने हाथ से लिखा है (वह उत्तर का पहला पेज है – टूल पहला पेज नहीं बनाएगा)',
+  optEnhance:'उत्तर के पेज साफ़ करें (ब्लैक-एंड-व्हाइट)',
+  back:'← पीछे', next:'आगे →', toMake:'आगे →',
+  needId:'पहले ID कार्ड की फ़ोटो डालें', needQp:'पहले प्रश्न पत्र जोड़ें', needAns:'पहले उत्तर के पेज डालें',
+  badFile:'"{f}" नहीं खुली। JPG, PNG या PDF डालें।', tooBig:'(20 MB से ज़्यादा – कुछ पेज कम करें)', fail:'PDF नहीं बन सकी। कम पेज डालकर फिर कोशिश करें।'
+},
+en: {
+  title:'IGNOU Assignment PDF Maker', eg:'e.g.',
+  note:'This is not the official IGNOU website. Your photos stay on your phone and are not uploaded anywhere.',
+  step:'Step {n} of 5',
+  s1h:'Fill your details', s1p:'These details will be printed on the first page of your assignment.',
+  s1tip:'💡 You can find all of this on your IGNOU ID card or in the Samarth portal.',
+  fName:'Your name', fNameH:'In English, same as on your ID card', eName:'Please write your name',
+  fEnrol:'Enrolment number', fEnrolH:'The 9 or 10 digit number on your ID card', eEnrol:'Enrolment number has 9 or 10 digits',
+  fCourse:'Course code', fCourseH:'The course of this assignment, e.g. MEG-01 or BEGC-131', eCourse:'Please write the course code',
+  fSc:'Study Centre code', fScH:'Written on your ID card', fRc:'Regional Centre code', fRcH:'e.g. 07 or 38',
+  fRcName:'Regional Centre name', fRcNameH:'e.g. DELHI-1, PATNA, LUCKNOW',
+  fEmail:'Email', fEmailH:'The email registered with IGNOU', eEmail:'Please write a correct email', eReq:'This is required',
+  fSig:'Your signature (optional)', fSigH:'Sign on white paper and take a photo – it goes on the first page', fSigBtn:'✍️ Add signature photo', sigOk:'✔ Signature added',
+  s2h:'IGNOU ID card', s2p:'Add a clear photo of your IGNOU ID card.',
+  pickPhoto:'📷 Take or choose photo', pickPhotoH:'Keep the card straight while taking the photo',
+  s3h:'Question paper', s3p:'Search your course code and choose your paper.',
+  search:'🔍 Search', orHave:'— or if you already have the question paper —',
+  pickFile:'📁 Add question paper file', pickFileH:'PDF or photo',
+  useThis:'Choose', pickRight:'Check your Medium (Hindi/English) and Session before choosing.',
+  notFound:'Code not found. Check the code, or download the paper from the IGNOU website and tap "Add question paper file".',
+  openIgnou:'Open IGNOU website', loadingList:'Opening the question paper list…', downloadingQp:'Getting the question paper…',
+  qpAdded:'✔ Question paper added', qpManual:'The paper could not be added automatically. 1) Download the PDF with the button below  2) Then tap "📁 Add question paper file" and choose that file.',
+  qpDownload:'⬇️ Download question paper', session:'Session', due:'Dec TEE last date',
+  s4h:'Handwritten answers', s4p:'Add photos of all pages of your answers.',
+  s4tip:'💡 You can select many photos at once. Sign every page. Pages must be in order: 1, 2, 3…',
+  pickPages:'📷 Add answer pages', pickPagesH:'Tap again to add more pages',
+  legend:'↑ ↓ = change order   ⟳ = rotate   ✕ = remove', page:'Page',
+  s5h:'Make PDF', s5p:'Check everything once, then press the button.',
+  sumName:'Name', sumEnrol:'Enrolment', sumCourse:'Course', sumId:'ID card', sumQp:'Question paper', sumAns:'Answers', pages:'{n} page(s)', sumFile:'File name',
+  signedCheck:'Yes, I have signed every page of my answers', eSigned:'Please tick the box above',
+  make:'✅ Make PDF', making:'Making PDF… page {i} of {n}', reading:'Reading file… {i} of {n}',
+  ready:'🎉 Your PDF is ready!', download:'⬇️ Download PDF', view:'👁 View',
+  nextH:'What to do next:', next1:'Log in to the IGNOU Samarth Student Portal',
+  next2:'Open "Online Assignment Management System (OAMS)"', next3:'Upload this PDF against your course',
+  next4:'Do not send the assignment by email – upload only on OAMS',
+  more:'More options', ownCover:'I wrote my first page by hand (it is the first answer page – the tool will not make a first page)',
+  optEnhance:'Clean up answer pages (black & white)',
+  back:'← Back', next:'Next →', toMake:'Next →',
+  needId:'Please add your ID card photo first', needQp:'Please add the question paper first', needAns:'Please add your answer pages first',
+  badFile:'"{f}" could not be opened. Please use JPG, PNG or PDF.', tooBig:'(over 20 MB – remove some pages)', fail:'Could not make the PDF. Try again with fewer pages.'
+}};
+
+let LANG = 'hi';
+try { LANG = new URLSearchParams(location.search).get('lang') || localStorage.getItem('lang') || 'hi'; } catch(e){}
+if (!T[LANG]) LANG = 'hi';
+const t = (k, v = {}) => (T[LANG][k] || k).replace(/\{(\w+)\}/g, (_, x) => v[x]);
+function applyLang(){
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
+  document.querySelectorAll('[data-ex]').forEach(e => e.placeholder = `${t('eg')} ${e.dataset.ex}`);
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.lang === LANG));
+  document.title = t('title');
+  showStep(step);
+  ['id','qp','ans'].forEach(render);
+  if (step === 5) fillSummary();
+}
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => {
+  LANG = b.dataset.lang; try { localStorage.setItem('lang', LANG); } catch(e){}
+  applyLang();
+});
+
+/* ===== helpers ===== */
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 const lists = { id: [], qp: [], ans: [] };
-let sigUrl = null, uid = 0, indexCache = null;
+let sigUrl = null, uid = 0, indexCache = null, step = 1;
 const $ = s => document.querySelector(s);
 const val = id => document.getElementById(id).value.trim();
 const nextFrame = () => new Promise(r => setTimeout(r, 0));
 function setBusy(m){ $('#busy').style.display = m ? 'flex' : 'none'; if (m) $('#busyMsg').textContent = m; }
-function loadImg(url){ return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; }); }
+function loadImg(u){ return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = u; }); }
 const cleanCode = c => c.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-const fileName = () => `${val('enrol') || 'Enrolment'}_${cleanCode(val('course')) || 'COURSECODE'}.pdf`;
+const norm = s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/(^|\D)0+(?=\d)/g, '$1');
+const fileName = () => `${val('enrol')}_${cleanCode(val('course'))}.pdf`;
 
-/* ===== PDF / फ़ोटो पढ़ना ===== */
+/* ===== steps ===== */
+function showStep(n){
+  step = n;
+  document.querySelectorAll('[data-step]').forEach(s => s.hidden = +s.dataset.step !== n);
+  $('#progress').innerHTML = [1,2,3,4,5].map(i => `<span class="${i < n ? 'done' : i === n ? 'now' : ''}"></span>`).join('');
+  $('#stepno').textContent = t('step', { n });
+  $('#backBtn').style.visibility = n === 1 ? 'hidden' : 'visible';
+  $('#nextBtn').hidden = n === 5;
+  if (n === 3 && !val('qpSearch')) { $('#qpSearch').value = val('course'); if (val('course') && !lists.qp.length) searchQp(); }
+  if (n === 5) fillSummary();
+}
+function checkStep1(){
+  const own = $('#ownCover').checked; let first = null;
+  const need = (id, ok) => { const el = document.getElementById(id); el.classList.toggle('invalid', !ok); if (!ok && !first) first = el; };
+  need('name', own || !!val('name'));
+  need('enrol', /^\d{9,10}$/.test(val('enrol')));
+  need('course', !!cleanCode(val('course')));
+  need('sc', own || !!val('sc')); need('rc', own || !!val('rc')); need('rcname', own || !!val('rcname'));
+  need('email', own || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email')));
+  if (first) { first.focus(); first.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  return !first;
+}
+$('#nextBtn').onclick = () => {
+  if (step === 1 && !checkStep1()) return;
+  if (step === 2 && !lists.id.length) return alert(t('needId'));
+  if (step === 3 && !lists.qp.length) return alert(t('needQp'));
+  if (step === 4 && !lists.ans.length) return alert(t('needAns'));
+  showStep(step + 1); window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+$('#backBtn').onclick = () => { if (step > 1) { showStep(step - 1); window.scrollTo({ top: 0 }); } };
+document.querySelectorAll('input').forEach(i => i.addEventListener('input', () => i.classList.remove('invalid')));
+$('#enrol').addEventListener('input', e => e.target.value = e.target.value.replace(/\D/g, ''));
+
+/* ===== reading files ===== */
 async function pdfToImages(buf){
-  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-  const out = [];
+  const pdf = await pdfjsLib.getDocument({ data: buf }).promise, out = [];
   for (let i = 1; i <= pdf.numPages; i++){
-    setBusy(`PDF पढ़ रहे हैं: पेज ${i} / ${pdf.numPages}`);
+    setBusy(t('reading', { i, n: pdf.numPages }));
     const page = await pdf.getPage(i);
     const vp = page.getViewport({ scale: Math.min(3, 1600 / page.getViewport({ scale: 1 }).width) });
     const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
@@ -182,119 +343,29 @@ async function pdfToImages(buf){
   }
   return out;
 }
-function addPages(key, urls, label){
-  urls.forEach((u, i) => lists[key].push({ id: ++uid, url: u, rot: 0, label: urls.length > 1 ? `${label} p${i + 1}` : label }));
-  render(key);
-}
+function addPages(key, urls){ urls.forEach(u => lists[key].push({ id: ++uid, url: u, rot: 0 })); render(key); }
 async function addFiles(key, files){
-  setBusy('फ़ाइलें लोड हो रही हैं…');
+  setBusy(t('reading', { i: 1, n: files.length }));
   for (const f of files){
     try{
-      if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) addPages(key, await pdfToImages(await f.arrayBuffer()), f.name);
-      else if (f.type.startsWith('image/') && !/hei[cf]/i.test(f.type)){ const u = URL.createObjectURL(f); await loadImg(u); addPages(key, [u], f.name); }
-      else alert(`"${f.name}" नहीं चलेगी। JPG, PNG या PDF डालें।`);
-    } catch(e){ alert(`"${f.name}" नहीं खुल सकी।`); }
+      if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) addPages(key, await pdfToImages(await f.arrayBuffer()));
+      else if (f.type.startsWith('image/') && !/hei[cf]/i.test(f.type)){ const u = URL.createObjectURL(f); await loadImg(u); addPages(key, [u]); }
+      else alert(t('badFile', { f: f.name }));
+    } catch(e){ alert(t('badFile', { f: f.name })); }
   }
   setBusy(null);
+  if (key === 'qp' && lists.qp.length) { $('#qpMsg').className = 'msg ok'; $('#qpMsg').textContent = t('qpAdded'); }
 }
 document.querySelectorAll('input[type=file][data-key]').forEach(inp =>
   inp.addEventListener('change', e => { addFiles(inp.dataset.key, [...e.target.files]); inp.value = ''; }));
+$('#sigInput').addEventListener('change', e => { const f = e.target.files[0]; if (f) { sigUrl = URL.createObjectURL(f); $('#sigState').hidden = false; } });
 
-/* ===== लिंक से Question Paper लाना ===== */
-async function fetchPdf(url){
-  const tryGet = async u => { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); };
-  let buf;
-  try { buf = await tryGet(url); }                                   // सीधा (अगर साइट अनुमति दे)
-  catch(e){
-    if (!CONFIG.proxy) throw new Error('no proxy');
-    buf = await tryGet(CONFIG.proxy + '?url=' + encodeURIComponent(url));   // proxy से
-  }
-  const head = new TextDecoder().decode(new Uint8Array(buf.slice(0, 5)));
-  if (head !== '%PDF-') throw new Error('यह लिंक PDF फ़ाइल का नहीं है');
-  return buf;
-}
-async function addQpFromUrl(url, label){
-  if (!/^https?:\/\//i.test(url)) { alert('सही लिंक डालें (https:// से शुरू)'); return; }
-  setBusy('Question Paper डाउनलोड हो रहा है…');
-  try{
-    const pages = await pdfToImages(await fetchPdf(url));
-    addPages('qp', pages, label || 'Question Paper');
-    $('#qpMsg').innerHTML = '<div class="msg" style="color:#1e7d4f">✔ Question Paper जुड़ गया</div>';
-  } catch(e){
-    const box = $('#qpMsg');
-    box.innerHTML = '<div class="msg" style="color:#b3261e">पेपर अपने-आप नहीं जुड़ सका। ' +
-      '<a target="_blank" rel="noopener">यहाँ से PDF डाउनलोड करें</a>, फिर "📁 फ़ाइल से" वाले टैब में डालें।</div>';
-    box.querySelector('a').href = url;
-  }
-  setBusy(null);
-}
-$('#qpUrlBtn').onclick = () => addQpFromUrl(val('qpUrl'));
-
-/* ===== Course Code से सर्च ===== */
-// MEG-01, MEG1, meg 01 – सब एक जैसे माने जाएँ
-const norm = s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/(^|\D)0+(?=\d)/g, '$1');
-async function loadIndex(){
-  if (indexCache) return indexCache;
-  setBusy('IGNOU की लिस्ट लोड हो रही है…');
-  try{
-    const r = await fetch(CONFIG.index, { cache: 'no-cache' });
-    if (!r.ok) throw new Error('index missing');
-    const d = await r.json();
-    // items: [course, programme, medium, pdfPath, session, juneDue, decDue, lastModified]
-    indexCache = { base: d.base || '', updated: d.updated || '', items: (d.items || []).map(x => ({ x, n: norm(x[0]) })) };
-    return indexCache;
-  } finally { setBusy(null); }
-}
-async function searchQp(){
-  const q = norm(val('qpSearch'));
-  const box = $('#qpResults'); box.innerHTML = '';
-  if (!q) { box.innerHTML = '<div class="msg">पहले Course Code लिखें।</div>'; return; }
-  let hits = [], data = null;
-  try{
-    data = await loadIndex();
-    hits = data.items.filter(i => i.n === q);
-    if (!hits.length) hits = data.items.filter(i => i.n.startsWith(q));
-  } catch(e){ /* लिस्ट नहीं मिली – नीचे IGNOU लिंक दिखेगा */ }
-  hits.slice(0, 10).forEach(({ x }) => {
-    const row = document.createElement('div'); row.className = 'res';
-    row.innerHTML = '<span><b></b><br><small></small></span><button class="btn">जोड़ें</button>';
-    row.querySelector('b').textContent = `${x[0]} • ${x[2]}`;
-    row.querySelector('small').textContent = `Session: ${x[4]} • Dec TEE अंतिम तिथि: ${x[6] || '-'} • ${x[1].slice(0, 60)}`;
-    row.querySelector('button').onclick = () => addQpFromUrl(data.base + x[3], x[0]);
-    box.appendChild(row);
-  });
-  if (hits.length) {
-    const tip = document.createElement('div'); tip.className = 'msg';
-    tip.textContent = 'ध्यान दें: अपने Programme, Medium और Session वाला पेपर ही चुनें।' + (data.updated ? ` (लिस्ट अपडेट: ${data.updated})` : '');
-    box.prepend(tip);
-  }
-  const more = document.createElement('div'); more.className = 'msg';
-  more.innerHTML = (hits.length ? 'आपका पेपर नहीं दिखा? ' : 'इस कोड का पेपर हमारी लिस्ट में नहीं मिला। ') +
-    `<a href="${CONFIG.officialPage}" target="_blank" rel="noopener">IGNOU की साइट पर खोजें</a>, फिर PDF का लिंक "लिंक से" में पेस्ट करें।`;
-  box.appendChild(more);
-}
-$('#qpSearchBtn').onclick = searchQp;
-$('#qpSearch').addEventListener('keydown', e => { if (e.key === 'Enter') searchQp(); });
-$('#course').addEventListener('change', () => { if (!val('qpSearch')) $('#qpSearch').value = val('course'); });
-
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
-  document.querySelectorAll('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== b.dataset.tab);
-});
-
-/* ===== हस्ताक्षर ===== */
-$('#sigInput').addEventListener('change', e => {
-  const f = e.target.files[0]; if (!f) return;
-  sigUrl = URL.createObjectURL(f); $('#sigState').textContent = '✔ हस्ताक्षर जुड़ गया';
-});
-
-/* ===== थंबनेल ===== */
+/* ===== thumbnails ===== */
 function render(key){
   const box = document.getElementById('list-' + key); box.innerHTML = '';
-  $('#cnt-' + key).textContent = lists[key].length ? `(${lists[key].length} पेज)` : '';
   lists[key].forEach((it, i) => {
     const d = document.createElement('div'); d.className = 'thumb';
-    d.innerHTML = `<div class="box"><img></div><div>पेज ${i + 1}</div><div class="acts">
+    d.innerHTML = `<div class="box"><img alt=""></div><div>${t('page')} ${i + 1}</div><div class="acts">
       <button data-a="up">↑</button><button data-a="down">↓</button><button data-a="rot">⟳</button><button data-a="del">✕</button></div>`;
     const im = d.querySelector('img'); im.src = it.url; im.style.transform = `rotate(${it.rot}deg)`;
     d.querySelectorAll('button').forEach(b => b.onclick = () => act(key, it.id, b.dataset.a));
@@ -309,29 +380,81 @@ function act(key, id, a){
   if (a === 'del') L.splice(i, 1);
   render(key);
 }
-document.querySelectorAll('input').forEach(i => i.addEventListener('input', () => { $('#fnPreview').textContent = fileName(); i.classList.remove('invalid'); }));
 
-/* ===== जाँच ===== */
-function problems(){
-  const own = $('#ownCover').checked, p = [];
-  const need = (id, ok, msg) => { if (!ok){ p.push(msg); document.getElementById(id).classList.add('invalid'); } };
-  if (!own){
-    need('name', !!val('name'), 'नाम भरें');
-    need('sc', !!val('sc'), 'Study Centre Code भरें');
-    need('rc', !!val('rc'), 'Regional Centre Code भरें');
-    need('rcname', !!val('rcname'), 'Regional Centre Name भरें');
-    need('email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email')), 'सही Email ID भरें');
+/* ===== question paper search ===== */
+async function loadIndex(){
+  if (indexCache) return indexCache;
+  setBusy(t('loadingList'));
+  try{
+    const r = await fetch(CONFIG.index, { cache: 'no-cache' });
+    if (!r.ok) throw new Error('index');
+    const d = await r.json();
+    // items: [course, programme, medium, pdfPath, session, juneDue, decDue, lastModified]
+    indexCache = { base: d.base || '', items: (d.items || []).map(x => ({ x, n: norm(x[0]) })) };
+    return indexCache;
+  } finally { setBusy(null); }
+}
+async function searchQp(){
+  const q = norm(val('qpSearch')), box = $('#qpResults'); box.innerHTML = '';
+  if (!q) return;
+  let hits = [], data = null;
+  try { data = await loadIndex(); hits = data.items.filter(i => i.n === q); if (!hits.length) hits = data.items.filter(i => i.n.startsWith(q)); } catch(e){}
+  if (!hits.length){
+    box.innerHTML = `<div class="msg bad"></div><a class="btn light" target="_blank" rel="noopener" style="margin-top:8px"></a>`;
+    box.firstChild.textContent = t('notFound'); box.lastChild.textContent = t('openIgnou'); box.lastChild.href = CONFIG.officialPage;
+    return;
   }
-  need('enrol', /^\d{9,10}$/.test(val('enrol')), 'Enrolment Number 9–10 अंकों का होना चाहिए');
-  need('course', !!cleanCode(val('course')), 'Course Code भरें');
-  if (!lists.id.length) p.push('ID Card जोड़ें');
-  if (!lists.qp.length) p.push('Question Paper जोड़ें');
-  if (!lists.ans.length) p.push('हाथ से लिखे उत्तर जोड़ें');
-  if (!$('#optSigned').checked) p.push('हर पेज पर हस्ताक्षर करके बॉक्स पर टिक करें');
-  return p;
+  const tip = document.createElement('div'); tip.className = 'msg'; tip.textContent = t('pickRight'); box.appendChild(tip);
+  hits.slice(0, 8).forEach(({ x }) => {
+    const row = document.createElement('div'); row.className = 'res';
+    row.innerHTML = '<div><b></b><small></small><small></small></div><button class="btn"></button>';
+    row.querySelector('b').textContent = `${x[0]} • ${x[2]}`;
+    const sm = row.querySelectorAll('small');
+    sm[0].textContent = `${t('session')}: ${x[4]}`;
+    sm[1].textContent = `${t('due')}: ${x[6] || '-'}`;
+    row.querySelector('button').textContent = t('useThis');
+    row.querySelector('button').onclick = () => addQpFromUrl(data.base + x[3]);
+    box.appendChild(row);
+  });
+}
+$('#qpSearchBtn').onclick = searchQp;
+$('#qpSearch').addEventListener('keydown', e => { if (e.key === 'Enter') searchQp(); });
+
+async function fetchPdf(url){
+  const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); };
+  let buf;
+  try { buf = await get(url); }
+  catch(e){ if (!CONFIG.proxy) throw e; buf = await get(CONFIG.proxy + '?url=' + encodeURIComponent(url)); }
+  if (new TextDecoder().decode(new Uint8Array(buf.slice(0, 5))) !== '%PDF-') throw new Error('not pdf');
+  return buf;
+}
+async function addQpFromUrl(url){
+  const m = $('#qpMsg');
+  setBusy(t('downloadingQp'));
+  try{
+    lists.qp = []; addPages('qp', await pdfToImages(await fetchPdf(url)));
+    m.className = 'msg ok'; m.textContent = t('qpAdded');
+  } catch(e){
+    m.className = 'msg bad';
+    m.innerHTML = '<div></div><a class="btn" target="_blank" rel="noopener" style="margin-top:8px"></a>';
+    m.firstChild.textContent = t('qpManual'); m.lastChild.textContent = t('qpDownload'); m.lastChild.href = url;
+  }
+  setBusy(null);
+  m.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
-/* ===== पहला पेज ===== */
+/* ===== summary ===== */
+function fillSummary(){
+  const rows = [
+    ['sumName', val('name').toUpperCase() || '-'], ['sumEnrol', val('enrol')], ['sumCourse', val('course').toUpperCase()],
+    ['sumId', t('pages', { n: lists.id.length })], ['sumQp', t('pages', { n: lists.qp.length })], ['sumAns', t('pages', { n: lists.ans.length })],
+    ['sumFile', fileName()]
+  ];
+  $('#summary').innerHTML = '';
+  rows.forEach(([k, v]) => { const d = document.createElement('div'); d.innerHTML = '<span></span><span></span>'; d.firstChild.textContent = t(k); d.lastChild.textContent = v; $('#summary').appendChild(d); });
+}
+
+/* ===== first page ===== */
 async function makeCover(){
   const W = 1240, H = 1754, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'), F = 'Arial, "Noto Sans Devanagari", sans-serif';
@@ -353,8 +476,8 @@ async function makeCover(){
   rows.forEach(([k, v]) => {
     x.font = `600 32px ${F}`; x.fillStyle = '#333'; x.fillText(k, 150, y); x.fillText(':', 530, y);
     x.font = `400 34px ${F}`; x.fillStyle = '#000';
-    let t = v; while (x.measureText(t).width > W - 710 && t.length > 3) t = t.slice(0, -1);
-    x.fillText(t, 560, y);
+    let s = v; while (x.measureText(s).width > W - 710 && s.length > 3) s = s.slice(0, -1);
+    x.fillText(s, 560, y);
     x.strokeStyle = '#bbb'; x.lineWidth = 1; x.beginPath(); x.moveTo(150, y + 26); x.lineTo(W - 150, y + 26); x.stroke();
     y += 100;
   });
@@ -371,7 +494,7 @@ async function makeCover(){
   return c;
 }
 
-/* ===== पेज → JPEG ===== */
+/* ===== page → JPEG ===== */
 function enhance(x, w, h){
   const im = x.getImageData(0, 0, w, h), p = im.data;
   for (let i = 0; i < p.length; i += 4){
@@ -394,28 +517,25 @@ async function toJpeg(src, rot, maxW, q, doEnh){
   return { bytes: new Uint8Array(await blob.arrayBuffer()), w, h };
 }
 
-/* ===== PDF बनाना ===== */
+/* ===== build PDF ===== */
 async function makePdf(maxW, q, cover){
   const { PDFDocument, StandardFonts, rgb } = PDFLib;
   const doc = await PDFDocument.create(), font = await doc.embedFont(StandardFonts.Helvetica);
-  const enh = $('#optEnhance').checked, footer = $('#optFooter').checked;
-  const seq = [];
+  const enh = $('#optEnhance').checked, seq = [];
   if (cover) seq.push({ src: cover, rot: 0, e: false });
   lists.id.forEach(i => seq.push({ src: i.url, rot: i.rot, e: false }));
   lists.qp.forEach(i => seq.push({ src: i.url, rot: i.rot, e: false }));
   lists.ans.forEach(i => seq.push({ src: i.url, rot: i.rot, e: enh }));
   const ascii = s => s.replace(/[^\x20-\x7E]/g, '');
-  const A4w = 595.28, A4h = 841.89, m = 14, fb = footer ? 22 : 0;
+  const A4w = 595.28, A4h = 841.89, m = 14, fb = 22;
   for (let i = 0; i < seq.length; i++){
-    setBusy(`PDF बन रही है: पेज ${i + 1} / ${seq.length}`); await nextFrame();
+    setBusy(t('making', { i: i + 1, n: seq.length })); await nextFrame();
     const j = await toJpeg(seq[i].src, seq[i].rot, maxW, q, seq[i].e);
     const img = await doc.embedJpg(j.bytes), page = doc.addPage([A4w, A4h]);
     const bw = A4w - 2 * m, bh = A4h - 2 * m - fb, k = Math.min(bw / j.w, bh / j.h);
     page.drawImage(img, { x: (A4w - j.w * k) / 2, y: m + fb + (bh - j.h * k) / 2, width: j.w * k, height: j.h * k });
-    if (footer){
-      const t = `Enrolment No.: ${ascii(val('enrol'))}   |   Course: ${ascii(val('course').toUpperCase())}   |   Page ${i + 1} of ${seq.length}`;
-      page.drawText(t, { x: (A4w - font.widthOfTextAtSize(t, 8)) / 2, y: m + 4, size: 8, font, color: rgb(.3, .3, .3) });
-    }
+    const s = `Enrolment No.: ${ascii(val('enrol'))}   |   Course: ${ascii(val('course').toUpperCase())}   |   Page ${i + 1} of ${seq.length}`;
+    page.drawText(s, { x: (A4w - font.widthOfTextAtSize(s, 8)) / 2, y: m + 4, size: 8, font, color: rgb(.3, .3, .3) });
   }
   doc.setTitle(fileName().replace('.pdf', ''));
   return await doc.save();
@@ -423,9 +543,8 @@ async function makePdf(maxW, q, cover){
 
 let lastUrl = null;
 $('#buildBtn').onclick = async () => {
-  const p = problems(), er = $('#errors');
-  if (p.length){ er.style.display = 'block'; er.innerHTML = '<b>पहले ये पूरा करें:</b><br>• ' + p.join('<br>• '); return; }
-  er.style.display = 'none';
+  if (!$('#optSigned').checked) { $('#signErr').hidden = false; return; }
+  $('#signErr').hidden = true;
   const btn = $('#buildBtn'); btn.disabled = true;
   try{
     const cover = $('#ownCover').checked ? null : await makeCover();
@@ -436,18 +555,16 @@ $('#buildBtn').onclick = async () => {
     setBusy(null);
     if (lastUrl) URL.revokeObjectURL(lastUrl);
     lastUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
-    const mb = (bytes.length / 1048576).toFixed(2), r = $('#result');
-    r.style.display = 'block';
-    r.innerHTML = `<b>✔ आपकी PDF तैयार है</b> (${mb} MB${bytes.length > LIMIT ? ' – 20 MB से ज़्यादा, कुछ पेज कम करें' : ''})<br>
-      <span class="fn"></span><br><a class="btn" id="dl">⬇ डाउनलोड करें</a><a class="btn light" id="pv" target="_blank">देखें</a>
-      <div class="msg">अब Samarth Portal में लॉगिन करें → OAMS → इस कोर्स के सामने यह PDF अपलोड करें। Email से न भेजें।</div>`;
-    r.querySelector('.fn').textContent = fileName();
-    const dl = r.querySelector('#dl'); dl.href = lastUrl; dl.download = fileName();
-    r.querySelector('#pv').href = lastUrl;
-    r.scrollIntoView({ behavior: 'smooth' });
-  } catch(e){ setBusy(null); alert('PDF बनाने में दिक्कत आई, कम पेज के साथ फिर कोशिश करें।'); }
+    $('#fnOut').textContent = fileName();
+    $('#sizeOut').textContent = `${(bytes.length / 1048576).toFixed(1)} MB ${bytes.length > LIMIT ? t('tooBig') : '✔'}`;
+    $('#dl').href = lastUrl; $('#dl').download = fileName(); $('#pv').href = lastUrl;
+    $('#done').style.display = 'block'; $('#done').scrollIntoView({ behavior: 'smooth' });
+  } catch(e){ setBusy(null); alert(t('fail')); }
   btn.disabled = false;
 };
+$('#optSigned').addEventListener('change', () => $('#signErr').hidden = true);
+
+applyLang();
 </script>
 </body>
 </html>

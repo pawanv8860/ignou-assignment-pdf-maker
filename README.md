@@ -20,7 +20,9 @@ IGNOU OAMS गाइडलाइन के अनुसार एक PDF बन�
 1. Cloudflare Dashboard → Workers & Pages → Create → Worker → `cloudflare-worker.js` का कोड पेस्ट → Deploy.
 2. `index.html` में `CONFIG.proxy` को Worker के URL से बदलें, जैसे `https://ignou-qp.yourname.workers.dev`.
 
-## courses.json में पेपर जोड़ना
-```json
-{ "code": "MEG-01", "title": "British Poetry", "programme": "MEG", "medium": "English", "url": "https://...pdf" }
-```
+## courses.json (अपने-आप अपडेट)
+`scripts/update_courses.py` IGNOU की Current Assignments टेबल (~6,000 पेपर) पढ़कर `courses.json` बनाता है।
+GitHub Action (`.github/workflows/update-courses.yml`) इसे रोज़ चलाता है। हाथ से चलाने के लिए:
+Actions टैब → "Update IGNOU course list" → Run workflow.
+
+Proxy सेट न हो तो भी सर्च चलेगा: पेपर अपने-आप न जुड़ने पर छात्र को IGNOU का PDF लिंक दिखेगा।

@@ -117,6 +117,7 @@
       <div data-pane="file" hidden>
         <label class="btn light">+ फ़ोटो/PDF चुनें<input type="file" data-key="qp" accept="image/*,application/pdf" multiple hidden></label>
       </div>
+      <div class="results" id="qpMsg"></div>
       <div class="thumbs" id="list-qp"></div>
     </div>
 
@@ -149,8 +150,8 @@
 <script>
 /* ===== सेटिंग्स (वेबसाइट पर लगाते समय यहीं बदलें) ===== */
 const CONFIG = {
-  proxy: 'qp-proxy.php',      // दूसरी साइट से PDF लाने वाली फ़ाइल (आपकी साइट पर)
-  index: 'courses.json',      // Course Code → PDF लिंक की लिस्ट (आपकी साइट पर)
+  proxy: '',                  // Cloudflare Worker का URL, जैसे 'https://ignou-qp.yourname.workers.dev' (WordPress पर: 'qp-proxy.php')
+  index: 'courses.json',      // IGNOU की लिस्ट – GitHub Action रोज़ अपडेट करता है
   officialPage: 'https://www.ignou.ac.in/studentService/download/assignments'
 };
 
@@ -204,7 +205,10 @@ async function fetchPdf(url){
   const tryGet = async u => { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); };
   let buf;
   try { buf = await tryGet(url); }                                   // सीधा (अगर साइट अनुमति दे)
-  catch(e){ buf = await tryGet(CONFIG.proxy + '?url=' + encodeURIComponent(url)); }  // अपनी साइट के proxy से
+  catch(e){
+    if (!CONFIG.proxy) throw new Error('no proxy');
+    buf = await tryGet(CONFIG.proxy + '?url=' + encodeURIComponent(url));   // proxy से
+  }
   const head = new TextDecoder().decode(new Uint8Array(buf.slice(0, 5)));
   if (head !== '%PDF-') throw new Error('यह लिंक PDF फ़ाइल का नहीं है');
   return buf;
@@ -215,37 +219,55 @@ async function addQpFromUrl(url, label){
   try{
     const pages = await pdfToImages(await fetchPdf(url));
     addPages('qp', pages, label || 'Question Paper');
-    $('#qpResults').innerHTML = '<div class="msg" style="color:#1e7d4f">✔ Question Paper जुड़ गया</div>';
+    $('#qpMsg').innerHTML = '<div class="msg" style="color:#1e7d4f">✔ Question Paper जुड़ गया</div>';
   } catch(e){
-    alert('यह लिंक नहीं खुल सका। PDF डाउनलोड करके "फ़ाइल से" वाले ऑप्शन से डालें।');
+    const box = $('#qpMsg');
+    box.innerHTML = '<div class="msg" style="color:#b3261e">पेपर अपने-आप नहीं जुड़ सका। ' +
+      '<a target="_blank" rel="noopener">यहाँ से PDF डाउनलोड करें</a>, फिर "📁 फ़ाइल से" वाले टैब में डालें।</div>';
+    box.querySelector('a').href = url;
   }
   setBusy(null);
 }
 $('#qpUrlBtn').onclick = () => addQpFromUrl(val('qpUrl'));
 
 /* ===== Course Code से सर्च ===== */
+// MEG-01, MEG1, meg 01 – सब एक जैसे माने जाएँ
+const norm = s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/(^|\D)0+(?=\d)/g, '$1');
 async function loadIndex(){
   if (indexCache) return indexCache;
-  const r = await fetch(CONFIG.index, { cache: 'no-cache' });
-  if (!r.ok) throw new Error('index missing');
-  return (indexCache = await r.json());
+  setBusy('IGNOU की लिस्ट लोड हो रही है…');
+  try{
+    const r = await fetch(CONFIG.index, { cache: 'no-cache' });
+    if (!r.ok) throw new Error('index missing');
+    const d = await r.json();
+    // items: [course, programme, medium, pdfPath, session, juneDue, decDue, lastModified]
+    indexCache = { base: d.base || '', updated: d.updated || '', items: (d.items || []).map(x => ({ x, n: norm(x[0]) })) };
+    return indexCache;
+  } finally { setBusy(null); }
 }
 async function searchQp(){
-  const q = cleanCode(val('qpSearch'));
+  const q = norm(val('qpSearch'));
   const box = $('#qpResults'); box.innerHTML = '';
   if (!q) { box.innerHTML = '<div class="msg">पहले Course Code लिखें।</div>'; return; }
-  let hits = [];
+  let hits = [], data = null;
   try{
-    const data = await loadIndex();
-    hits = data.filter(d => cleanCode(d.code).includes(q) || (d.title || '').toUpperCase().includes(val('qpSearch').toUpperCase()));
+    data = await loadIndex();
+    hits = data.items.filter(i => i.n === q);
+    if (!hits.length) hits = data.items.filter(i => i.n.startsWith(q));
   } catch(e){ /* लिस्ट नहीं मिली – नीचे IGNOU लिंक दिखेगा */ }
-  hits.slice(0, 8).forEach(d => {
+  hits.slice(0, 10).forEach(({ x }) => {
     const row = document.createElement('div'); row.className = 'res';
-    row.innerHTML = '<span></span><button class="btn">जोड़ें</button>';
-    row.firstChild.textContent = `${d.code}${d.title ? ' – ' + d.title : ''}${d.medium ? ' (' + d.medium + ')' : ''}`;
-    row.lastChild.onclick = () => addQpFromUrl(d.url, d.code);
+    row.innerHTML = '<span><b></b><br><small></small></span><button class="btn">जोड़ें</button>';
+    row.querySelector('b').textContent = `${x[0]} • ${x[2]}`;
+    row.querySelector('small').textContent = `Session: ${x[4]} • Dec TEE अंतिम तिथि: ${x[6] || '-'} • ${x[1].slice(0, 60)}`;
+    row.querySelector('button').onclick = () => addQpFromUrl(data.base + x[3], x[0]);
     box.appendChild(row);
   });
+  if (hits.length) {
+    const tip = document.createElement('div'); tip.className = 'msg';
+    tip.textContent = 'ध्यान दें: अपने Programme, Medium और Session वाला पेपर ही चुनें।' + (data.updated ? ` (लिस्ट अपडेट: ${data.updated})` : '');
+    box.prepend(tip);
+  }
   const more = document.createElement('div'); more.className = 'msg';
   more.innerHTML = (hits.length ? 'आपका पेपर नहीं दिखा? ' : 'इस कोड का पेपर हमारी लिस्ट में नहीं मिला। ') +
     `<a href="${CONFIG.officialPage}" target="_blank" rel="noopener">IGNOU की साइट पर खोजें</a>, फिर PDF का लिंक "लिंक से" में पेस्ट करें।`;

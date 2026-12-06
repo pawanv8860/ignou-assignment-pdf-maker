@@ -132,7 +132,8 @@
     <div class="field"><label data-t="fEmail"></label><small data-t="fEmailH"></small>
       <input type="email" id="email" data-ex="name@gmail.com" autocomplete="email"><div class="err" data-t="eEmail"></div></div>
     <div class="field"><label data-t="fSession"></label><small data-t="fSessionH"></small>
-      <select id="session"></select></div>
+      <div class="row"><select id="sessMon"><option>June</option><option>December</option></select><select id="sessYear"></select></div>
+      <input type="hidden" id="session"></div>
     <div class="field"><label data-t="fSig"></label><small data-t="fSigH"></small>
       <label class="btn light"><span data-t="fSigBtn"></span><input type="file" id="sigInput" accept="image/*" hidden></label>
       <span class="msg ok" id="sigState" hidden data-t="sigOk"></span></div>
@@ -251,7 +252,7 @@ hi: {
   fCourse:'कोर्स कोड', fCourseH:'जिस कोर्स का असाइनमेंट है, जैसे MEG-01 या BEGC-131', eCourse:'कोर्स कोड लिखें',
   fSc:'स्टडी सेंटर कोड', fScH:'ID कार्ड पर लिखा होता है', fRc:'रीजनल सेंटर कोड', fRcH:'जैसे 07 या 38',
   fRcName:'रीजनल सेंटर का नाम', fRcNameH:'जैसे DELHI-1, PATNA, LUCKNOW',
-  fSession:'परीक्षा (TEE) Session', fSessionH:'जिस Term-End परीक्षा के लिए असाइनमेंट जमा कर रहे हैं – अपने-आप चुना गया है', sumSession:'TEE Session',
+  fSession:'परीक्षा (TEE) Session', fSessionH:'महीना (June / December) और साल चुनें – अपने-आप भी चुना गया है, ज़रूरत हो तो बदलें', sumSession:'TEE Session',
   fEmail:'ईमेल', fEmailH:'वही ईमेल जो IGNOU में दर्ज है', eEmail:'सही ईमेल लिखें', eReq:'यह भरना ज़रूरी है',
   fSig:'आपके साइन (ज़रूरी नहीं)', fSigH:'सफ़ेद कागज़ पर साइन करके फ़ोटो लें – पहले पेज पर लग जाएगा', fSigBtn:'✍️ साइन की फ़ोटो डालें', sigOk:'✔ साइन लग गया',
   s2h:'IGNOU ID कार्ड', s2p:'अपने IGNOU ID कार्ड की साफ़ फ़ोटो डालें।',
@@ -310,7 +311,7 @@ en: {
   fCourse:'Course code', fCourseH:'The course of this assignment, e.g. MEG-01 or BEGC-131', eCourse:'Please write the course code',
   fSc:'Study Centre code', fScH:'Written on your ID card', fRc:'Regional Centre code', fRcH:'e.g. 07 or 38',
   fRcName:'Regional Centre name', fRcNameH:'e.g. DELHI-1, PATNA, LUCKNOW',
-  fSession:'Exam (TEE) session', fSessionH:'The Term-End Exam you are submitting for – chosen automatically', sumSession:'TEE session',
+  fSession:'Exam (TEE) session', fSessionH:'Choose the month (June / December) and year – already chosen for you, change it if needed', sumSession:'TEE session',
   fEmail:'Email', fEmailH:'The email registered with IGNOU', eEmail:'Please write a correct email', eReq:'This is required',
   fSig:'Your signature (optional)', fSigH:'Sign on white paper and take a photo – it goes on the first page', fSigBtn:'✍️ Add signature photo', sigOk:'✔ Signature added',
   s2h:'IGNOU ID card', s2p:'Add a clear photo of your IGNOU ID card.',
@@ -782,19 +783,17 @@ $('#forgetBtn').onclick = () => {
   $('#restored').hidden = true;
   alert(t('forgotten'));
 };
-/* ===== TEE session: chosen automatically from today's date ===== */
-(function fillSessions(){
+/* ===== TEE session: month (June/December) + any year; default = next TEE from today's date ===== */
+(function setupSession(){
   const now = new Date(), y = now.getFullYear(), m = now.getMonth() + 1;
   // Jan–Apr -> June (same year); May–Oct -> December (same year); Nov–Dec -> June (next year)
-  let first = m <= 4 ? { mon: 'June', yr: y } : m <= 10 ? { mon: 'December', yr: y } : { mon: 'June', yr: y + 1 };
-  const opts = [], prev = first.mon === 'June' ? { mon: 'December', yr: first.yr - 1 } : { mon: 'June', yr: first.yr };
-  let cur = prev;
-  for (let i = 0; i < 4; i++){
-    opts.push(`${cur.mon} ${cur.yr}`);
-    cur = cur.mon === 'June' ? { mon: 'December', yr: cur.yr } : { mon: 'June', yr: cur.yr + 1 };
-  }
-  const def = `${first.mon} ${first.yr}`;
-  $('#session').innerHTML = opts.map(o => `<option${o === def ? ' selected' : ''}>${o}</option>`).join('');
+  const def = m <= 4 ? ['June', y] : m <= 10 ? ['December', y] : ['June', y + 1];
+  const years = []; for (let yr = y + 3; yr >= 2010; yr--) years.push(yr);
+  $('#sessYear').innerHTML = years.map(yr => `<option>${yr}</option>`).join('');
+  $('#sessMon').value = def[0]; $('#sessYear').value = String(def[1]);
+  const sync = () => { $('#session').value = `${$('#sessMon').value} ${$('#sessYear').value}`; };
+  $('#sessMon').addEventListener('change', sync); $('#sessYear').addEventListener('change', sync);
+  sync();
 })();
 
 loadDetails();

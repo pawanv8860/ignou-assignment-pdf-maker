@@ -71,6 +71,13 @@
   .auto textarea{width:100%;border:2px solid #cdd5df;border-radius:10px;padding:10px;font:inherit;font-size:.9rem}
   .chip{display:inline-block;border:2px solid var(--brand);color:var(--brand);background:#fff;border-radius:999px;padding:6px 12px;margin:6px 6px 0 0;font:inherit;font-weight:700;cursor:pointer}
   .chip.on{background:var(--brand);color:#fff}
+  #modal{position:fixed;inset:0;background:rgba(20,30,45,.6);display:flex;align-items:flex-end;justify-content:center;z-index:8}
+  .mbox{background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px;max-height:92vh;overflow:auto}
+  @media(min-width:600px){#modal{align-items:center}.mbox{border-radius:18px}}
+  .mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.mhead b{font-size:1.15rem}
+  .mhead button{border:0;background:#eef1f4;border-radius:50%;width:36px;height:36px;font-size:1rem;cursor:pointer}
+  .caprow{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+  .caprow img{height:52px;min-width:120px;border:1px solid var(--line);border-radius:8px;background:#f6f6f6;image-rendering:pixelated}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -94,15 +101,18 @@
     <p class="lead" data-t="s1p"></p>
     <div class="auto">
       <b data-t="autoH"></b>
-      <ol>
-        <li><span data-t="auto1"></span><br><a class="btn" style="margin-top:6px" target="_blank" rel="noopener" href="https://isms.ignou.ac.in/changeadmdata/AdmissionStatusNew.ASP" data-t="autoOpen"></a></li>
-        <li data-t="auto2"></li>
-        <li data-t="auto3"></li>
-        <li><span data-t="auto4"></span><br><button class="btn green" type="button" id="pasteBtn" style="margin-top:6px" data-t="autoPaste"></button></li>
-      </ol>
-      <textarea id="pasteBox" rows="4" hidden></textarea>
+      <p style="margin:6px 0 10px;font-size:.92rem" data-t="autoP"></p>
+      <button class="btn green wide" type="button" id="openAuto" data-t="autoBtn"></button>
       <div class="msg" id="autoMsg"></div>
       <div id="courseChips"></div>
+      <details style="margin-top:10px"><summary data-t="altH"></summary>
+        <ol>
+          <li><span data-t="auto1"></span><br><a class="btn light" style="margin-top:6px" target="_blank" rel="noopener" href="https://isms.ignou.ac.in/changeadmdata/AdmissionStatusNew.ASP" data-t="autoOpen"></a></li>
+          <li data-t="auto2"></li><li data-t="auto3"></li>
+          <li><span data-t="auto4"></span><br><button class="btn light" type="button" id="pasteBtn" style="margin-top:6px" data-t="autoPaste"></button></li>
+        </ol>
+        <textarea id="pasteBox" rows="4" hidden></textarea>
+      </details>
     </div>
     <div class="or" data-t="orManual"></div>
     <div class="msg ok" id="restored" hidden data-t="restored"></div>
@@ -188,12 +198,22 @@
   <button class="btn" id="nextBtn" data-t="next"></button>
 </div></nav>
 
+<div id="modal" hidden><div class="mbox">
+  <div class="mhead"><b data-t="mTitle"></b><button type="button" id="mClose" aria-label="close">✕</button></div>
+  <div class="field"><label data-t="fEnrol"></label><input type="tel" id="mEnrol" inputmode="numeric" maxlength="10"></div>
+  <div class="field"><label data-t="mProg"></label><small data-t="mProgH"></small><input type="text" id="mProg" list="progList" autocapitalize="characters"><datalist id="progList"></datalist></div>
+  <div class="field"><label data-t="mCode"></label><small data-t="mCodeH"></small>
+    <div class="caprow"><img id="mCap" alt=""><button type="button" class="btn light" id="mNew" data-t="mNew"></button></div>
+    <input type="tel" id="mCodeIn" inputmode="numeric" maxlength="8"></div>
+  <div class="msg" id="mMsg"></div>
+  <button type="button" class="btn green wide" id="mGo" data-t="mGo"></button>
+</div></div>
 <div id="busy"><div id="busyMsg"></div></div>
 
 <script>
 /* ===== सेटिंग्स / Settings ===== */
 const CONFIG = {
-  proxy: '',               // Cloudflare Worker URL, e.g. 'https://ignou-qp.yourname.workers.dev' (WordPress: 'qp-proxy.php')
+  proxy: 'https://ignou-helper.pawanv8860.workers.dev',   // Cloudflare Worker (PDF + IGNOU details)
   index: 'courses.json',   // IGNOU list – updated daily by GitHub Action
   officialPage: 'https://www.ignou.ac.in/studentService/download/assignments'
 };
@@ -207,6 +227,13 @@ hi: {
   s1h:'अपनी जानकारी भरें', s1p:'यह जानकारी आपके असाइनमेंट के पहले पेज पर छपेगी।',
   s1tip:'💡 ये सब आपको अपने IGNOU ID कार्ड पर या Samarth पोर्टल में मिल जाएगा। Study Centre / Regional Centre नहीं पता? नीचे वाले बटन से IGNOU की साइट पर देखें।',
   autoH:'⚡ IGNOU से अपने-आप भरें (आसान तरीका)',
+  autoP:'Enrolment नंबर, Programme और एक छोटा Code डालें – बाकी सब अपने-आप भर जाएगा।', autoBtn:'⚡ IGNOU से मेरी जानकारी भरें',
+  altH:'यह काम न करे तो दूसरा तरीका', mTitle:'IGNOU से जानकारी भरें', mProg:'Programme कोड', mProgH:'जैसे BCA, MEG, BAG, MCOM',
+  mCode:'तस्वीर में दिख रहा Code', mCodeH:'नीचे की तस्वीर में जो नंबर दिख रहा है, वही लिखें', mNew:'↻ नया Code', mGo:'✅ जानकारी लाएँ',
+  mLoading:'IGNOU से जुड़ रहे हैं…', mFetching:'आपकी जानकारी आ रही है…', mWrong:'Code गलत है। नया Code आ गया है – फिर से लिखें।',
+  mNotFound:'यह Enrolment नंबर इस Programme में नहीं मिला। नंबर और Programme जाँचें।', mDown:'अभी IGNOU की साइट से जुड़ नहीं पा रहे। थोड़ी देर बाद कोशिश करें, या नीचे खुद भरें।',
+  mNeed:'Enrolment नंबर, Programme और Code तीनों भरें।',
+
   auto1:'नीचे वाला बटन दबाकर IGNOU का पेज खोलें', autoOpen:'IGNOU पेज खोलें ↗',
   auto2:'वहाँ अपना Enrolment नंबर, Programme और दिख रहा Code डालकर Submit दबाएँ',
   auto3:'जो पेज खुले, उस पर उँगली दबाकर रखें → "Select all / सभी चुनें" → "Copy / कॉपी" दबाएँ',
@@ -258,6 +285,13 @@ en: {
   s1h:'Fill your details', s1p:'These details will be printed on the first page of your assignment.',
   s1tip:'💡 You can find all of this on your IGNOU ID card or in the Samarth portal. Don\'t know your Study Centre / Regional Centre? Check on the IGNOU website with the button below.',
   autoH:'⚡ Auto-fill from IGNOU (easy way)',
+  autoP:'Enter your Enrolment number, Programme and a short code – everything else fills itself.', autoBtn:'⚡ Fill my details from IGNOU',
+  altH:'If this does not work, try another way', mTitle:'Fill details from IGNOU', mProg:'Programme code', mProgH:'e.g. BCA, MEG, BAG, MCOM',
+  mCode:'Code shown in the picture', mCodeH:'Type the number you see in the picture below', mNew:'↻ New code', mGo:'✅ Get my details',
+  mLoading:'Connecting to IGNOU…', mFetching:'Getting your details…', mWrong:'Wrong code. A new code is shown – please type it again.',
+  mNotFound:'This Enrolment number was not found in this Programme. Check the number and Programme.', mDown:'Cannot connect to IGNOU right now. Try again later, or fill the form below yourself.',
+  mNeed:'Please fill Enrolment number, Programme and Code.',
+
   auto1:'Tap the button below to open the IGNOU page', autoOpen:'Open IGNOU page ↗',
   auto2:'Enter your Enrolment number, Programme and the code shown there, then tap Submit',
   auto3:'On the page that opens, long-press → "Select all" → "Copy"',
@@ -630,8 +664,12 @@ async function canonicalCode(code){
   catch(e){ return code; }
 }
 async function fillFromText(text){
-  const d = parseIgnou(text || ''), m = $('#autoMsg');
-  if (!d.enrol && !d.sc){ m.className = 'msg bad'; m.textContent = t('autoBad'); return; }
+  const d = parseIgnou(text || '');
+  if (!d.enrol && !d.sc){ const m = $('#autoMsg'); m.className = 'msg bad'; m.textContent = t('autoBad'); return; }
+  applyDetails(d);
+}
+function applyDetails(d){
+  const m = $('#autoMsg');
   ['name', 'enrol', 'sc', 'rc', 'rcname'].forEach(k => { if (d[k]) { const el = document.getElementById(k); el.value = d[k]; el.classList.remove('invalid'); } });
   saveDetails();
   m.className = 'msg ok'; m.textContent = t('autoOk');
@@ -658,6 +696,60 @@ $('#pasteBtn').onclick = async () => {
   const pb = $('#pasteBox'); pb.hidden = false; pb.placeholder = t('autoPastePrompt'); pb.value = ''; pb.focus();
 };
 $('#pasteBox').addEventListener('input', e => { if (e.target.value.length > 40) fillFromText(e.target.value); });
+
+/* ===== popup: details from IGNOU via our Cloudflare Worker (student types the code) ===== */
+let capSession = '';
+async function loadProgList(){
+  if ($('#progList').children.length) return;
+  try{
+    const data = await loadIndex(), set = new Set();
+    data.items.forEach(i => i.x[1].split(',').forEach(p => { p = p.trim().toUpperCase(); if (/^[A-Z0-9_()]{2,15}$/.test(p)) set.add(p); }));
+    $('#progList').innerHTML = [...set].sort().map(p => `<option value="${p}">`).join('');
+  } catch(e){}
+}
+async function newCaptcha(){
+  const mm = $('#mMsg'); mm.className = 'msg'; mm.textContent = t('mLoading');
+  $('#mCap').removeAttribute('src'); $('#mCodeIn').value = '';
+  try{
+    const r = await fetch(CONFIG.proxy + '/start', { cache: 'no-store' });
+    const j = await r.json();
+    if (!j.img) throw new Error('no img');
+    capSession = j.s; $('#mCap').src = j.img; mm.textContent = '';
+  } catch(e){ mm.className = 'msg bad'; mm.textContent = t('mDown'); }
+}
+function openModal(){
+  $('#modal').hidden = false;
+  $('#mEnrol').value = val('enrol');
+  try { const d = JSON.parse(localStorage.getItem('prog') || 'null'); if (d && !$('#mProg').value) $('#mProg').value = d; } catch(e){}
+  loadProgList(); newCaptcha();
+  setTimeout(() => (!$('#mEnrol').value ? $('#mEnrol') : !$('#mProg').value ? $('#mProg') : $('#mCodeIn')).focus(), 50);
+}
+$('#openAuto').onclick = openModal;
+$('#mClose').onclick = () => { $('#modal').hidden = true; };
+$('#mNew').onclick = newCaptcha;
+$('#mEnrol').addEventListener('input', e => e.target.value = e.target.value.replace(/\D/g, ''));
+$('#mProg').addEventListener('input', e => e.target.value = e.target.value.toUpperCase().replace(/\s/g, ''));
+$('#mCodeIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('#mGo').click(); });
+$('#mGo').onclick = async () => {
+  const enr = $('#mEnrol').value.trim(), prog = $('#mProg').value.trim().toUpperCase(), code = $('#mCodeIn').value.trim(), mm = $('#mMsg');
+  if (!/^\d{9,10}$/.test(enr) || !prog || !code) { mm.className = 'msg bad'; mm.textContent = t('mNeed'); return; }
+  setBusy(t('mFetching'));
+  let j = null;
+  try{
+    const r = await fetch(CONFIG.proxy + '/lookup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ s: capSession, enr, prog, code }) });
+    j = await r.json();
+  } catch(e){}
+  setBusy(null);
+  if (j && j.ok){
+    try { localStorage.setItem('prog', JSON.stringify(prog)); } catch(e){}
+    $('#modal').hidden = true;
+    applyDetails(j);
+    return;
+  }
+  mm.className = 'msg bad';
+  mm.textContent = !j ? t('mDown') : j.error === 'wrong_code' ? t('mWrong') : j.error === 'not_found' ? t('mNotFound') : t('mDown');
+  if (j && j.error !== 'not_found') newCaptcha();
+};
 
 /* ===== remember details on this device ===== */
 const SAVE_KEYS = ['name', 'enrol', 'sc', 'rc', 'rcname', 'email'];
